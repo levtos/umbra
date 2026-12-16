@@ -5,13 +5,13 @@
 
 ## 1. Einordnung
 - Umbra ist ein **Kaleido-Plugin** (B, Grundsatz: alle ehemaligen Einhörner werden Plugins). Es ersetzt die geplante HA-Integration `blind_engine` (Blinzel) und den Vorgänger `blind-control` (v0.7.5). Beide bleiben bis zur Ablösung als Rückfall bestehen.
-- Umbra **besitzt** das Wohnzimmerrollo (ein Besitzer je Gerät). Es berechnet **keine Wahrheiten**; Schlafzustand, Ort, Medien, Fenster und (nur für die Hitzeoption) Außentemperatur/Strahlung liest es aus Prisma (G1/G2). Tagesphase und Helligkeit braucht Umbra nicht.
+- Umbra **besitzt** das Wohnzimmerrollo (ein Besitzer je Gerät). Es berechnet **keine Wahrheiten**; Schlafzustand, Ort, Medien, Fenster und (nur für die Hitzeoption) die Außentemperatur liest es aus Prisma (G1/G2). Tagesphase und Helligkeit braucht Umbra nicht.
 - **Somnus führt Regie** bei Einschlaf- und Weckabläufen (B, 16.12., [Somnus-Lastenheft §8](https://github.com/levtos/somnus/blob/main/docs/lastenheft-somnus.md)). Wie Umbra damit umgeht, regelt Regel 3.
 - **Kein Schattenmodus** (B, Kaleido V1). Live-Test: Altbestand deaktivieren, Umbra aktivieren, bei Fehlschlag zurück (7.2).
 - Hardware: Tageslichtrollo (Screen, dunkles Anthrazit, ca. 5 % Lichtdurchlass) vor beiden Wohnzimmerfenstern. **IKEA-Wandschalter** montiert. Rollomotor derzeit nicht angeschlossen.
 
 ## 2. Regeln
-Umbra hat nur drei eigene Fachregeln: **Medien, Anwesenheit, extreme Hitze/Sonne** (B, 16.12.). Dazu kommen Fenstersicherheit, manueller Eingriff und die Ausführung der Somnus-Regie.
+Umbra hat nur drei eigene Fachregeln: **Medien, Anwesenheit, Hitze** (B, 16.12./17.12.). Dazu kommen Fenstersicherheit, manueller Eingriff und die Ausführung der Somnus-Regie.
 
 **Schritt A – Fenstersicherheit** (B, über allem, auch über dem manuellen Eingriff; P4-64 R-6b, P4-65). Sie ist kein fachlicher Gewinner, sondern gibt Bewegungen frei oder sperrt sie. Zone Wohnzimmerfenster:
 - **frisch belegt ganz offen** (mindestens ein Fenster): nie nach unten. Liegt das Rollo unter der Schutzposition (Standard 100 %), fährt es **automatisch nur nach oben** bis dorthin, auch gegen Override und Cooldown; eine laufende Abwärtsfahrt wird dadurch ersetzt. Liegt es auf oder über der Schutzposition, erzeugt die Sicherheit nie eine Abwärtsfahrt; eine laufende Abwärtsfahrt wird gestoppt.
