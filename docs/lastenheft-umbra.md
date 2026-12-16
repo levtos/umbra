@@ -1,6 +1,6 @@
 # Lastenheft Umbra (Rollos)
 
-> Stand 16.12.2026 · Status: **Entwurf in Arbeit**. Die offenen Punkte (Abschnitt 6) werden einzeln mit Benni geklärt; danach folgt das Review mit ChatGPT wie bei Luma und Somnus.
+> Stand 17.12.2026 · Status: **bereit für Review** (Ping-Pong ChatGPT ↔ Claude, wie bei Luma und Somnus).
 
 ## 1. Einordnung
 - Umbra ist ein **Kaleido-Plugin** (Grundsatz Benni: alle ehemaligen Einhörner werden Plugins). Es ersetzt die geplante HA-Integration `blind_engine` (Blinzel) und den Vorgänger `blind-control` (v0.7.5). Beide werden Altbestand und bleiben bis zur Ablösung als Rückfall bestehen.
@@ -41,6 +41,11 @@ Zielposition, gewinnende Regel als deutscher Satz (z. B. „Runter: Fernseher an
 | 16.12.2026 | Nach dem Aufwachen (`sleep` → `awake`) gilt keine Sleep-Position mehr; es greifen wieder die normalen Regeln (P4-64 R-5). |
 | 16.12.2026 | **Vereinfachung:** Umbra reagiert nur auf Medien, Anwesenheit und (optional) extreme Hitze/Sonne. „Abends dunkel → runter“ entfällt, kein Kälteschutz. Hitzeschutz entscheidet Umbra selbst (nicht Calora), als abschaltbare Option. |
 
-## 6. Offene Punkte
-- Zusammenspiel mit Luma: Fährt das Rollo herunter, wird der Raum etwas dunkler. Das darf Lumas Lichtlogik nicht ungewollt auslösen.
-- Zeitpunkt: Umbra braucht den wieder angeschlossenen Motor für den Live-Test.
+## 6. Zusammenspiel mit anderen Plugins
+- **Luma:** Ein heruntergefahrenes Rollo macht den Raum etwas dunkler. Das ist ein gewollter, echter Raumzustand. Lumas Lux-Gate misst die tatsächliche Raumhelligkeit (Wohnzimmer-Sensor, eigener Lampenanteil eingemessen) und reagiert darauf; einen Sonderfall braucht es nicht. Während Medien gilt Lumas Einstellung je Quelle/Titel (z. B. Theater-Mode). Umbra liest keine Lichtzustände und Luma keine Rollozustände.
+- **Somnus:** siehe Abschnitt 1 und Regel 3.
+- **Calora:** kein Bezug. Hitzeschutz entscheidet Umbra selbst (Regel 5).
+
+## 7. Offen (organisatorisch)
+- Live-Test erst mit wieder angeschlossenem Rollomotor.
+- Tagesphasen werden in Umbra nicht mehr gebraucht (Regel „abends dunkel“ entfallen).
