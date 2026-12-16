@@ -9,17 +9,21 @@
 - **Kein Schattenmodus** (Kaleido V1). Der Schalter „Nur berechnen“ aus blind_engine#1 entfällt. Live-Test wie bei Luma: Altbestand deaktivieren, Umbra aktivieren, bei Fehlschlag zurück.
 - Hardware: Das Rollo ist ein Tageslichtrollo vor beiden Wohnzimmerfenstern. Ein **IKEA-Wandschalter** im Wohnzimmer ist montiert und dient zur manuellen Steuerung. Der Rollomotor ist derzeit nicht angeschlossen; Benni stellt vorerst von Hand ein.
 
-## 2. Regeln (Grundlage: Policy v1 vom 02.11.2026, angepasst)
+## 2. Regeln (vereinfacht, Benni 16.12.2026)
+Das Rollo ist ein **Tageslichtrollo** (Screen, dunkles Anthrazit, ca. 5 % Lichtdurchlass, keine reflektierende Schicht). Auch heruntergefahren bleibt das Wohnzimmer bei Sonne hell. Deshalb braucht Umbra nur wenige eigene Regeln: **Medien, Anwesenheit und extreme Hitze/Sonne.** Dazu kommen die unveränderten Schutzregeln und die Ausführung der Somnus-Anforderungen.
+
 Von oben nach unten, die erste zutreffende Regel gewinnt:
-1. **Manueller Eingriff** (Wandschalter oder jede fremde Positionsänderung) hält die Position (Override). Ende bei Kontextwechsel (der Zustand der Regeln 3–7 wechselt).
+1. **Manueller Eingriff** (Wandschalter oder jede fremde Positionsänderung) hält die Position (Override). Ende bei Kontextwechsel (der Zustand der Regeln 3–6 wechselt).
 2. **Fenstersicherheit** (Opening-Safety, aus blind-control übernommen): Gefahren wird nur, wenn kein Fenster der Zone Wohnzimmerfenster offen und der Zustand nicht unklar ist. Gekippt ist erlaubt. Fehlt ein Eingang oder ist er unbekannt, wird keine neue Bewegung freigegeben.
-3. **Wecken** (`waking`, bzw. Weckschritt von Somnus): hoch und oben bleiben bis `awake`.
-4. **Schlaf oder abwesend:** runter, unabhängig von der Helligkeit. Schlaf heißt nur **echtes `sleep`, nicht `pre_sleep`** (Benni 16.12.2026, Abschnitt 5). Abwesend heißt Ort `away` **oder `parents`** (Benni 02.11.2026).
-5. **Abends dunkel:** draußen dunkel und Tagesphase Abend oder Nacht: runter. Morgens greift die Regel nicht. (Tagesphasen-Namen nach M9.2 abzugleichen.)
-6. **Medien aktiv** (Fernseher an oder PC aktiv): runter. Ohne aktives Medium fährt das Rollo nie allein wegen Helligkeit runter. Nachlauf nach Medienende: einstellbar, Standard 5 min.
+3. **Schlafen und Wecken** (Regie Somnus): bei echtem `sleep` runter (nicht bei `pre_sleep`), beim Wecken hoch und oben bis `awake`. Kommt keine Anforderung von Somnus, reagiert Umbra mit derselben Wirkung auf den Schlafzustand aus Prisma.
+4. **Abwesend** (Ort `away` oder `parents`): runter.
+5. **Extreme Hitze oder Sonne:** runter. Abschaltbare Option, Standard aus; Schwellen stellt Benni im Sommer nach echten Messwerten ein. Eingänge (z. B. Außentemperatur, Sonneneinstrahlung) liefert Prisma.
+6. **Medien aktiv** (Fernseher an oder PC aktiv): runter. Nachlauf nach Medienende einstellbar, Standard 5 min.
 7. **Sonst** oben.
 
-Schwellen „draußen hell/dunkel“ sind Prisma-Parameter. Positionen, Nachlauf und Cooldown sind Umbra-Einstellungen in der Oberfläche (G3). Override, Cooldown, Apply und Opening-Safety werden aus `blind-control@52842db` übernommen (mit Tests).
+Entfallen gegenüber Policy v1: „abends dunkel → runter“ (beim Tageslichtrollo ohne Nutzen und hinderlich für den Fensterzugang). Kein Kälteschutz.
+
+Positionen, Nachlauf, Cooldown und die Hitze-Option sind Umbra-Einstellungen in der Oberfläche (G3). Override, Cooldown, Apply und Opening-Safety werden aus `blind-control@52842db` übernommen (mit Tests).
 
 ## 3. Sichtbare Begründung
 Zielposition, gewinnende Regel als deutscher Satz (z. B. „Runter: Fernseher an seit 20:14“), verwendete Wahrheiten mit Wert und Zustand, Override aktiv/seit. Fehler werden protokolliert (Kaleido G4).
@@ -33,12 +37,10 @@ Zielposition, gewinnende Regel als deutscher Satz (z. B. „Runter: Fernseher an
 | Datum | Entscheidung |
 |---|---|
 | 16.12.2026 | Umbra wird Kaleido-Plugin, eigenes Repo `levtos/umbra`. |
-| 16.12.2026 | Rollo runter erst bei echtem `sleep`, nicht bei `pre_sleep`. Grund: Fährt das Rollo runter, kommt Benni nicht mehr an die Fenster. Bleibt `pre_sleep` 45 min ohne Lebenszeichen, wird daraus `sleep`, dann fährt es runter. Klärt den Widerspruch P4-60 (30.09.) vs. blind_engine#1 Regel 4 (02.11.) zugunsten von P4-60. **Wirkung im Alltag:** Nachts ist das Rollo durch Regel 5 (abends dunkel) ohnehin unten; die Unterscheidung greift praktisch nur bei Pre-Sleep am Tag (z. B. Vor-Schlaf-Knopf am Nachmittag). Fensterzugang nachts: Wandschalter (Override, Regel 1); ein offenes Fenster verhindert das Runterfahren (Regel 2). |
-| 16.12.2026 | Nach dem Aufwachen (`sleep` → `awake`) gilt keine Sleep-Position mehr; es greifen wieder die normalen Regeln 5–7 (P4-64 R-5). |
+| 16.12.2026 | Rollo runter erst bei echtem `sleep`, nicht bei `pre_sleep`. Grund: Fährt das Rollo runter, kommt Benni nicht mehr an die Fenster. Bleibt `pre_sleep` 45 min ohne Lebenszeichen, wird daraus `sleep`, dann fährt es runter. Klärt den Widerspruch P4-60 (30.09.) vs. blind_engine#1 Regel 4 (02.11.) zugunsten von P4-60. Fensterzugang: Wandschalter (Override, Regel 1); ein offenes Fenster verhindert das Runterfahren (Regel 2). |
+| 16.12.2026 | Nach dem Aufwachen (`sleep` → `awake`) gilt keine Sleep-Position mehr; es greifen wieder die normalen Regeln (P4-64 R-5). |
+| 16.12.2026 | **Vereinfachung:** Umbra reagiert nur auf Medien, Anwesenheit und (optional) extreme Hitze/Sonne. „Abends dunkel → runter“ entfällt, kein Kälteschutz. Hitzeschutz entscheidet Umbra selbst (nicht Calora), als abschaltbare Option. |
 
-## 6. Offene Punkte (werden einzeln geklärt)
-- Hitze- und Kälteschutz: im Tageslichtrollo bisher nicht enthalten, Hitzeschutz laut 09.12. „vorgesehen“. Abgrenzung zu Calora (Klima).
-- Blendung am TV über Raumhelligkeit: vertagt, bis Messdaten vorliegen.
-- Zusammenspiel mit Luma: Fährt das Rollo herunter, wird der Raum dunkler. Das darf Lumas Lichtlogik nicht ungewollt auslösen.
-- Tagesphasen-Abgleich auf M9.2 (Regel 5).
+## 6. Offene Punkte
+- Zusammenspiel mit Luma: Fährt das Rollo herunter, wird der Raum etwas dunkler. Das darf Lumas Lichtlogik nicht ungewollt auslösen.
 - Zeitpunkt: Umbra braucht den wieder angeschlossenen Motor für den Live-Test.
