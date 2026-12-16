@@ -33,7 +33,7 @@ Zielposition, gewinnende Regel als deutscher Satz (z. B. „Runter: Fernseher an
 | Datum | Entscheidung |
 |---|---|
 | 16.12.2026 | Umbra wird Kaleido-Plugin, eigenes Repo `levtos/umbra`. |
-| 16.12.2026 | Rollo runter erst bei echtem `sleep`, nicht bei `pre_sleep`. Grund: Fährt das Rollo runter, kommt Benni nicht mehr an die Fenster. Bleibt `pre_sleep` 45 min ohne Lebenszeichen, wird daraus `sleep`, dann fährt es runter. Klärt den Widerspruch P4-60 (30.09.) vs. blind_engine#1 Regel 4 (02.11.) zugunsten von P4-60. |
+| 16.12.2026 | Rollo runter erst bei echtem `sleep`, nicht bei `pre_sleep`. Grund: Fährt das Rollo runter, kommt Benni nicht mehr an die Fenster. Bleibt `pre_sleep` 45 min ohne Lebenszeichen, wird daraus `sleep`, dann fährt es runter. Klärt den Widerspruch P4-60 (30.09.) vs. blind_engine#1 Regel 4 (02.11.) zugunsten von P4-60. **Wirkung im Alltag:** Nachts ist das Rollo durch Regel 5 (abends dunkel) ohnehin unten; die Unterscheidung greift praktisch nur bei Pre-Sleep am Tag (z. B. Vor-Schlaf-Knopf am Nachmittag). Fensterzugang nachts: Wandschalter (Override, Regel 1); ein offenes Fenster verhindert das Runterfahren (Regel 2). |
 | 16.12.2026 | Nach dem Aufwachen (`sleep` → `awake`) gilt keine Sleep-Position mehr; es greifen wieder die normalen Regeln 5–7 (P4-64 R-5). |
 
 ## 6. Offene Punkte (werden einzeln geklärt)
