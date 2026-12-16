@@ -1,6 +1,6 @@
 # Lastenheft Umbra (Rollos)
 
-> Stand 17.12.2026 · Status: Review Runde 2 beantwortet ([umbra#1](https://github.com/levtos/umbra/issues/1)). Offen: Bestätigung Benni zu Regel 5 (Hitze-Auslöser).
+> Stand 17.12.2026 · Status: **Review abgeschlossen** ([umbra#1](https://github.com/levtos/umbra/issues/1)), keine offenen Fragen.
 > Kennzeichnung: **(B)** = von Benni entschieden · **(A)** = abgeleitet aus einer genannten Entscheidung Bennis · ohne Kennzeichnung = technische Festlegung der KIs.
 
 ## 1. Einordnung
@@ -33,19 +33,19 @@ Kein Ende durch: zusätzliches Medium bei weiter aktiven Medien, `pre_sleep`, re
    - Eine Somnus-Anforderung wirkt nur, wenn sie zur **aktuellen Episode und zum aktuellen Schlafzustand** passt (Weckwunsch nur in `waking`, Schlafwunsch nur in `sleep`) und gültig ist; mit `awake` erlischt sie (B, 16.12.: danach normale Regeln).
    - **Rückfall** auf den Schlafzustand aus Prisma (sleep runter, waking hoch bis awake): Umbra hat die Einstellung **„Somnus-Regie verwenden“** (Standard aus, solange Somnus nicht installiert ist). Ist sie aus, reagiert Umbra direkt auf den Schlafzustand. Ist sie an, gilt der Rückfall nur, wenn Prisma den Somnus-Status als `deaktiviert` oder `gestört` meldet; ein fehlender oder unbekannter Status ist **kein** Ausfallbeleg (dann keine neue Fahrt aus Regel 1).
 2. **Abwesend** (`away` oder `parents`, B 02.11.): runter.
-3. **Extreme Hitze oder Sonne** (Option, Standard aus; Werte stellt Benni im Sommer ein): siehe 2.1.
+3. **Hitze** (abschaltbare Option): Außentemperatur ≥ 24 °C (Startwert) → runter. Siehe 2.1.
 4. **Medien aktiv:** Fernseher an **oder** PC aktiv; Pause bei eingeschaltetem TV zählt als aktiv. Runter. **Nachlauf** (Standard 5 min, B 02.11.) beginnt erst, wenn das **letzte** Medium belegt endet; wird währenddessen ein Medium aktiv, endet der Nachlauf, beim nächsten vollständigen Ende startet er neu.
 5. **Sonst** oben.
 
 Entfallen (B, 16.12.): „abends dunkel → runter“, Kälteschutz, allgemeine Sonnen-/Blendungslogik.
 
-### 2.1 Hitzeoption (Regel 3) – Bestätigung Benni ausstehend
-Abgeleitet aus Bennis Formulierung „extrem hohe Sonnenstrahlung bzw. Hitze“ (16.12.):
-- zwei Auslöser, **jeder allein reicht** (ODER): Außentemperatur (`climate.outdoor_temperature`) und erwartete Strahlung (`climate.expected_radiation`, vorhandener Prisma-Vertrag; eine gemessene Strahlung ist nicht vorgesehen).
-- jeder Auslöser einzeln zuschaltbar; Eintritt bei Wert ≥ Eintrittsschwelle; Austritt erst bei Wert < Austrittsschwelle **und** nach Ablauf der Mindesthaltedauer seit Eintritt (gegen Flattern).
+### 2.1 Hitzeoption (Regel 3)
+- **Auslöser: Außentemperatur** (`climate.outdoor_temperature`, Prisma) ≥ Schwelle (B, 17.12.2026). Eine Strahlungsbedingung gibt es nicht.
+- **Schwelle Startwert 24 °C** (B, 17.12.: „über 24 Grad würde ich schon als sehr warm empfinden“), in der Oberfläche änderbar. Die Option ist abschaltbar (B, 02.11.).
+- Gegen Flattern: Austritt erst unter 23 °C (Austrittsschwelle, änderbar) **und** frühestens 30 min nach Eintritt (Mindesthaltedauer, änderbar).
 
 ### 2.2 Einstellungen (G3)
-Positionen logisch: 0 % = geschlossen, 100 % = offen; die Geräteachse wird genau einmal an der Gerätegrenze umgerechnet. Einstellbar mit Standardwerten: „oben“ 100 %, „unten“ 0 %, Schutzposition 100 % (Validierung oben > unten), Nachlauf 5 min, Cooldown, Positions-Toleranz, Settling/Recovery-Zeit, Bewegungs-Timeout, Hitzeschwellen und Mindesthaltedauer (ohne Standardwert, Option aus). Eine Änderung der Nachlaufdauer wirkt auf eine laufende Frist ab Änderungszeitpunkt (neue Frist = belegtes Ende + neue Dauer).
+Positionen logisch: 0 % = geschlossen, 100 % = offen; die Geräteachse wird genau einmal an der Gerätegrenze umgerechnet. Einstellbar mit Standardwerten: „oben“ 100 %, „unten“ 0 %, Schutzposition 100 % (Validierung oben > unten), Nachlauf 5 min, Cooldown, Positions-Toleranz, Settling/Recovery-Zeit, Bewegungs-Timeout, Hitzeoption an/aus, Eintrittsschwelle 24 °C, Austrittsschwelle 23 °C, Mindesthaltedauer 30 min. Eine Änderung der Nachlaufdauer wirkt auf eine laufende Frist ab Änderungszeitpunkt (neue Frist = belegtes Ende + neue Dauer).
 
 ## 3. Sichtbare Begründung und Diagnose
 Getrennt angezeigt: fachlicher Gewinner, Sicherheitsfreigabe/-sperre, gewünschtes Ziel, gesendete Aktion, Ist-Position, deutscher Satz (z. B. „Runter: Fernseher an seit 20:14“). Je verwendeter Wahrheit: Wert, Status, Qualität, Seit-Zeit. Dazu: Override aktiv/seit/Endgrund, Restnachlauf, Restcooldown, Blockierungsgrund, Bewegungs-/Recovery-Status, letzte Rückmeldung des Sendewegs, Fehlerkennung (Kaleido G4).
@@ -65,6 +65,7 @@ Getrennt angezeigt: fachlicher Gewinner, Sicherheitsfreigabe/-sperre, gewünscht
 | 16.12.2026 | Fenster gekippt: Rollo darf runterfahren; ganz offen: nicht. |
 | 01.10.2026 | Fenstersicherheit steht über dem manuellen Eingriff (P4-64 R-6b); manuelle Ausnahme endet durch Safety, echten Ortswechsel, Schlaf (P4-64 R-6). |
 | 02.11.2026 | `parents` wie `away`; Nachlauf Standard 5 min (blind_engine#1). |
+| 17.12.2026 | Hitzeschutz löst über die Außentemperatur aus, Startwert 24 °C (änderbar). |
 
 ## 6. Zusammenspiel mit anderen Plugins
 - **Luma:** Ein heruntergefahrenes Rollo macht den Raum dunkler; das ist ein gewollter, echter Zustand. Die Helligkeitsbewertung liegt in Prisma (Tageslichtanteil = Messwert minus Lampenbeitrag, mit Rückfallkette gemäß Luma §5.2/E2). Keine Rollostellung in dieser Rechnung, keine Kopplungsregel; ein Rollostand dient Luma höchstens als Erklärung und nur als Prisma-Istwert. Umbra liest keine Lichtzustände.
@@ -82,7 +83,7 @@ Verbindlich; Begründungen in [umbra#1](https://github.com/levtos/umbra/issues/1
 | Somnus-Status/-Anforderung | `valid` | nein | kein Wunsch, kein Ausfallbeleg | – |
 | Ort | `valid` | nein | Regel 2 unentscheidbar → keine neue Fahrt | – |
 | TV an, PC aktiv | `valid` | nein | unbekannt | **aktiv**, wenn eines belegt aktiv; **Ende** nur, wenn beide belegt inaktiv |
-| Außentemperatur, Strahlung | `valid` | nein | Auslöser unbekannt (bei Option aus: ignoriert) | aktiv, wenn ein zugeschalteter Auslöser belegt aktiv |
+| Außentemperatur | `valid` | nein | Regel 3 unbekannt (bei Option aus: ignoriert) | – |
 
 Grundsätze: Unbekannt wird nie still zu „aus“. Ein sicher belegter höherer Gewinner reicht, auch wenn tiefere Regeln unbrauchbar sind; ist eine höhere Regel unentscheidbar, gibt es keine neue Fahrt. Unentscheidbarer Kontext löst keinen Override auf. Ausfall und Recovery erzeugen keine Medienende-Flanke. Die Nachlauffrist wird aus dem letzten **belegten** gemeinsamen Ende rekonstruiert und gespeichert; ein beim Wiederanlauf neu erscheinender Seit-Zeitpunkt ersetzt sie nicht. Ohne Beleg bleibt Regel 4 aktiv (runter), bis ein belegtes Ende vorliegt. Fällt eine Wahrheit weg, wird ein noch nicht gesendeter Wunsch widerrufen.
 
@@ -102,7 +103,7 @@ Grundsätze: Unbekannt wird nie still zu „aus“. Ein sicher belegter höherer
 | **frische** OPEN-Evidenz je Zone (für die Sicherheitsfahrt; heute zählt `any_open` auch gehaltene Werte) | neu in `opening_zone` | fehlt |
 | TV an | `device.power.value` (Boolean), mit `since_at` | Vorlage vorhanden, Instanz prüfen |
 | PC aktiv | `device.pc_state.value` (kanonisch: Hostzustand + Grace + 20/6-W-Hysterese; **nicht** `device.pc_power`), mit `since_at` | Vorlage vorhanden, Instanz prüfen |
-| Außentemperatur, Strahlung (nur Hitzeoption) | `climate.outdoor_temperature`, `climate.expected_radiation` | Vorlage vorhanden, Instanz prüfen |
+| Außentemperatur (nur Hitzeoption) | `climate.outdoor_temperature` | Vorlage vorhanden, Instanz prüfen |
 | Rollo-Ressource (Steuerziel, Ist, Bewegung, Herkunft) | K8 / prisma#277-Muster | fehlt |
 | Tasterereignis Wandschalter | wie prisma#281 | fehlt |
 | Somnus-Status (`nicht_installiert`, `deaktiviert`, `gestört`, `gesund`, unbekannt) | M1′ | fehlt |
