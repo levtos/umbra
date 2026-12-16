@@ -14,7 +14,7 @@ Das Rollo ist ein **Tageslichtrollo** (Screen, dunkles Anthrazit, ca. 5 % Lichtd
 
 Von oben nach unten, die erste zutreffende Regel gewinnt:
 1. **Manueller Eingriff** (Wandschalter oder jede fremde Positionsänderung) hält die Position (Override). Ende bei Kontextwechsel (der Zustand der Regeln 3–6 wechselt).
-2. **Fenstersicherheit** (Opening-Safety, aus blind-control übernommen): Gefahren wird nur, wenn kein Fenster der Zone Wohnzimmerfenster offen und der Zustand nicht unklar ist. Gekippt ist erlaubt. Fehlt ein Eingang oder ist er unbekannt, wird keine neue Bewegung freigegeben.
+2. **Fenstersicherheit** (Opening-Safety, aus blind-control übernommen): Gefahren wird nur, wenn kein Fenster der Zone Wohnzimmerfenster **offen** (Flügel ganz geöffnet) und der Zustand nicht unklar ist. **Gekippt** ist erlaubt, dann darf das Rollo runterfahren (Benni 16.12.2026, bestätigt ADR 0028 Regel 2). Fehlt ein Eingang oder ist er unbekannt, wird keine neue Bewegung freigegeben.
 3. **Schlafen und Wecken** (Regie Somnus): bei echtem `sleep` runter (nicht bei `pre_sleep`), beim Wecken hoch und oben bis `awake`. Kommt keine Anforderung von Somnus, reagiert Umbra mit derselben Wirkung auf den Schlafzustand aus Prisma.
 4. **Abwesend** (Ort `away` oder `parents`): runter.
 5. **Extreme Hitze oder Sonne:** runter. Abschaltbare Option, Standard aus; Schwellen stellt Benni im Sommer nach echten Messwerten ein. Eingänge (z. B. Außentemperatur, Sonneneinstrahlung) liefert Prisma.
