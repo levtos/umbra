@@ -1,82 +1,120 @@
 # Lastenheft Umbra (Rollos)
 
-> Stand 17.12.2026 · Status: Review Runde 1 beantwortet ([umbra#1](https://github.com/levtos/umbra/issues/1)).
+> Stand 17.12.2026 · Status: Review Runde 2 beantwortet ([umbra#1](https://github.com/levtos/umbra/issues/1)). Offen: Bestätigung Benni zu Regel 5 (Hitze-Auslöser).
+> Kennzeichnung: **(B)** = von Benni entschieden · **(A)** = abgeleitet aus einer genannten Entscheidung Bennis · ohne Kennzeichnung = technische Festlegung der KIs.
 
 ## 1. Einordnung
-- Umbra ist ein **Kaleido-Plugin** (Grundsatz Benni: alle ehemaligen Einhörner werden Plugins). Es ersetzt die geplante HA-Integration `blind_engine` (Blinzel) und den Vorgänger `blind-control` (v0.7.5). Beide werden Altbestand und bleiben bis zur Ablösung als Rückfall bestehen.
-- Umbra **besitzt** das Wohnzimmerrollo (ein Besitzer je Gerät, Kaleido). Es berechnet **keine Wahrheiten**: Schlafzustand, Ort, Tagesphase, Helligkeit, Medien und Fenster liest es aus Prisma (G1/G2).
-- **Somnus führt Regie** bei Einschlaf- und Weckabläufen ([Somnus-Lastenheft §8](https://github.com/levtos/somnus/blob/main/docs/lastenheft-somnus.md)). Rollo runter beim Schlaf und hoch beim Wecken kommen als Anforderung von Somnus über Prisma. Umbra führt sie unter Einhaltung seiner Schutzregeln aus. Solange Somnus keine Anforderung liefert, reagiert Umbra selbst auf den Schlafzustand aus Prisma (Rückfall, gleiche Wirkung).
-- **Kein Schattenmodus** (Kaleido V1). Der Schalter „Nur berechnen“ aus blind_engine#1 entfällt. Live-Test wie bei Luma: Altbestand deaktivieren, Umbra aktivieren, bei Fehlschlag zurück.
-- Hardware: Das Rollo ist ein Tageslichtrollo vor beiden Wohnzimmerfenstern. Ein **IKEA-Wandschalter** im Wohnzimmer ist montiert und dient zur manuellen Steuerung. Der Rollomotor ist derzeit nicht angeschlossen; Benni stellt vorerst von Hand ein.
+- Umbra ist ein **Kaleido-Plugin** (B, Grundsatz: alle ehemaligen Einhörner werden Plugins). Es ersetzt die geplante HA-Integration `blind_engine` (Blinzel) und den Vorgänger `blind-control` (v0.7.5). Beide bleiben bis zur Ablösung als Rückfall bestehen.
+- Umbra **besitzt** das Wohnzimmerrollo (ein Besitzer je Gerät). Es berechnet **keine Wahrheiten**; Schlafzustand, Ort, Medien, Fenster und (nur für die Hitzeoption) Außentemperatur/Strahlung liest es aus Prisma (G1/G2). Tagesphase und Helligkeit braucht Umbra nicht.
+- **Somnus führt Regie** bei Einschlaf- und Weckabläufen (B, 16.12., [Somnus-Lastenheft §8](https://github.com/levtos/somnus/blob/main/docs/lastenheft-somnus.md)). Wie Umbra damit umgeht, regelt Regel 3.
+- **Kein Schattenmodus** (B, Kaleido V1). Live-Test: Altbestand deaktivieren, Umbra aktivieren, bei Fehlschlag zurück (7.2).
+- Hardware: Tageslichtrollo (Screen, dunkles Anthrazit, ca. 5 % Lichtdurchlass) vor beiden Wohnzimmerfenstern. **IKEA-Wandschalter** montiert. Rollomotor derzeit nicht angeschlossen.
 
-## 2. Regeln (vereinfacht, Benni 16.12.2026)
-Das Rollo ist ein **Tageslichtrollo** (Screen, dunkles Anthrazit, ca. 5 % Lichtdurchlass, keine reflektierende Schicht). Auch heruntergefahren bleibt das Wohnzimmer bei Sonne hell. Deshalb braucht Umbra nur wenige eigene Regeln: **Medien, Anwesenheit und extreme Hitze/Sonne.** Dazu kommen die unveränderten Schutzregeln und die Ausführung der Somnus-Anforderungen.
+## 2. Regeln
+Umbra hat nur drei eigene Fachregeln: **Medien, Anwesenheit, extreme Hitze/Sonne** (B, 16.12.). Dazu kommen Fenstersicherheit, manueller Eingriff und die Ausführung der Somnus-Regie.
 
-Von oben nach unten, die erste zutreffende Regel gewinnt:
-1. **Fenstersicherheit** (über allen Regeln, auch über dem manuellen Eingriff; P4-64 R-6b, P4-65). Zone Wohnzimmerfenster:
-   - **ganz offen** (sicher belegt): nie nach unten. Liegt das Rollo unter der Schutzposition (Standard 100 %), fährt es nur nach oben bis dorthin, auch gegen Override und Cooldown. Eine laufende Abwärtsfahrt wird durch die Schutzfahrt ersetzt.
-   - **gekippt:** jede Bewegung erlaubt (Benni 16.12.2026).
-   - **unklar, held oder fehlend:** keine neue Bewegung; eine laufende Fahrt wird gestoppt, soweit der Aktor Stop kann.
-2. **Manueller Eingriff** (Wandschalter oder jede nicht von Umbra stammende Positionsänderung, Herkunft aus Prisma) hält die Position (Override) bis zum nächsten Kontextwechsel (Wechsel der gewinnenden Regel 3–7 mit ihrer Zielposition). Fahrten über den Wandschalter unterliegen Regel 1 (nach oben immer, nach unten nicht bei offenem/unklarem Fenster).
-3. **Schlafen und Wecken** (Regie Somnus): bei echtem `sleep` runter; `pre_sleep` ist neutral. Beim Wecken hoch und oben bis `awake`, **nur wenn Benni zuhause ist**. Eine Somnus-Anforderung gilt nur in ihrer Episode und erlischt mit `awake`. Rückfall auf den Schlafzustand aus Prisma nur, wenn Somnus fehlt, deaktiviert ist oder sein Anforderungskanal gestört ist.
-4. **Abwesend** (Ort `away` oder `parents`): runter.
-5. **Extreme Hitze oder Sonne** (Option, Standard aus): Außentemperatur ≥ Schwelle **oder** Strahlung ≥ Schwelle, einzeln zuschaltbar, mit Ein-/Austrittsschwelle und Mindesthaltedauer. Werte stellt Benni im Sommer ein.
-6. **Medien aktiv** (TV an oder PC aktiv; Pause bei eingeschaltetem TV zählt als aktiv): runter. Nachlauf beginnt erst, wenn das letzte Medium endet (Standard 5 min, absolute UTC-Frist); wird währenddessen ein Medium aktiv, endet der Nachlauf.
-7. **Sonst** oben.
+**Schritt A – Fenstersicherheit** (B, über allem, auch über dem manuellen Eingriff; P4-64 R-6b, P4-65). Sie ist kein fachlicher Gewinner, sondern gibt Bewegungen frei oder sperrt sie. Zone Wohnzimmerfenster:
+- **frisch belegt ganz offen** (mindestens ein Fenster): nie nach unten. Liegt das Rollo unter der Schutzposition (Standard 100 %), fährt es **automatisch nur nach oben** bis dorthin, auch gegen Override und Cooldown; eine laufende Abwärtsfahrt wird dadurch ersetzt. Liegt es auf oder über der Schutzposition, erzeugt die Sicherheit nie eine Abwärtsfahrt; eine laufende Abwärtsfahrt wird gestoppt.
+- **gekippt oder zu** (vollständige Zone, `any_open=false`, `unclear=false`, `any_held=false`): jede Bewegung frei (B, gekippt 16.12.). `all_closed` ist nicht Pflicht.
+- **unklar, held, unvollständig oder fehlend:** keine neue **automatische** Bewegung, in keine Richtung; eine laufende automatische Fahrt wird gestoppt, soweit der Aktor Stop kann. **Manuell nach oben** (Wandschalter über Umbra) bleibt erlaubt, weil eine Aufwärtsfahrt das Fenster nie blockiert; manuell nach unten ist gesperrt.
 
-Entfallen gegenüber Policy v1: „abends dunkel → runter“ (beim Tageslichtrollo ohne Nutzen und hinderlich für den Fensterzugang). Kein Kälteschutz.
+**Schritt B – Manueller Eingriff** (Wandschalter oder jede nicht von Umbra stammende Positionsänderung; Herkunft nur aus Prisma) hält die Position (Override). Er **endet** (A, P4-64 R-6 und blind_engine#1 R1):
+- durch eine Sicherheitsfahrt (Schritt A),
+- durch einen echten Ortswechsel (zuhause ↔ `away`/`parents`),
+- durch Schlafbeginn (`sleep`) oder `awake` nach Schlaf/Wecken,
+- durch Wechsel der gewinnenden Fachregel (Regeln 1–4 unten) samt Zielposition.
+Kein Ende durch: zusätzliches Medium bei weiter aktiven Medien, `pre_sleep`, reinen Qualitäts- oder Verbindungsverlust, unentscheidbaren Kontext (dann bleibt der Override bestehen, aber keine neue Fahrt).
 
-Positionen, Nachlauf, Cooldown und die Hitze-Option sind Umbra-Einstellungen in der Oberfläche (G3). Übernommen aus `blind-control@52842db` werden die **Schutzinvarianten und Tests** von Override, Cooldown, Apply und Opening-Safety, nicht der alte HA-Ausführer. Positionen logisch: 0 % = geschlossen, 100 % = offen; „oben“ Standard 100 %, „unten“ Standard 0 %, Schutzposition Standard 100 %; oben > unten.
+**Schritt C – Fachregeln**, von oben nach unten, die erste zutreffende gewinnt:
+1. **Schlafen und Wecken** (Regie Somnus):
+   - bei echtem `sleep` runter; `pre_sleep` ist neutral (B, 16.12.).
+   - **während eines laufenden Somnus-Ablaufs** (Einschlafen oder Wecken) gilt nur, was Somnus anfordert. Ist der Rollo-Schritt noch nicht fällig oder bewusst ausgelassen, **hält Umbra die aktuelle Position** (A, Regie-Beschluss 16.12.: Somnus bestimmt, was wann passiert). Die übrigen Fachregeln greifen dann nicht.
+   - Wecken nur, wenn Benni **zuhause** ist (A, wie Luma).
+   - Eine Somnus-Anforderung wirkt nur, wenn sie zur **aktuellen Episode und zum aktuellen Schlafzustand** passt (Weckwunsch nur in `waking`, Schlafwunsch nur in `sleep`) und gültig ist; mit `awake` erlischt sie (B, 16.12.: danach normale Regeln).
+   - **Rückfall** auf den Schlafzustand aus Prisma (sleep runter, waking hoch bis awake) nur, wenn Prisma den Somnus-Status als `nicht_installiert`, `deaktiviert` oder `gestört` meldet. Ein fehlender Status ist **kein** Ausfallbeleg (dann keine neue Fahrt aus Regel 1).
+2. **Abwesend** (`away` oder `parents`, B 02.11.): runter.
+3. **Extreme Hitze oder Sonne** (Option, Standard aus; Werte stellt Benni im Sommer ein): siehe 2.1.
+4. **Medien aktiv:** Fernseher an **oder** PC aktiv; Pause bei eingeschaltetem TV zählt als aktiv. Runter. **Nachlauf** (Standard 5 min, B 02.11.) beginnt erst, wenn das **letzte** Medium belegt endet; wird währenddessen ein Medium aktiv, endet der Nachlauf, beim nächsten vollständigen Ende startet er neu.
+5. **Sonst** oben.
 
-## 3. Sichtbare Begründung
-Zielposition, gewinnende Regel als deutscher Satz (z. B. „Runter: Fernseher an seit 20:14“), verwendete Wahrheiten mit Wert und Zustand, Override aktiv/seit. Fehler werden protokolliert (Kaleido G4).
+Entfallen (B, 16.12.): „abends dunkel → runter“, Kälteschutz, allgemeine Sonnen-/Blendungslogik.
+
+### 2.1 Hitzeoption (Regel 3) – Bestätigung Benni ausstehend
+Abgeleitet aus Bennis Formulierung „extrem hohe Sonnenstrahlung bzw. Hitze“ (16.12.):
+- zwei Auslöser, **jeder allein reicht** (ODER): Außentemperatur (`climate.outdoor_temperature`) und erwartete Strahlung (`climate.expected_radiation`, vorhandener Prisma-Vertrag; eine gemessene Strahlung ist nicht vorgesehen).
+- jeder Auslöser einzeln zuschaltbar; Eintritt bei Wert ≥ Eintrittsschwelle; Austritt erst bei Wert < Austrittsschwelle **und** nach Ablauf der Mindesthaltedauer seit Eintritt (gegen Flattern).
+
+### 2.2 Einstellungen (G3)
+Positionen logisch: 0 % = geschlossen, 100 % = offen; die Geräteachse wird genau einmal an der Gerätegrenze umgerechnet. Einstellbar mit Standardwerten: „oben“ 100 %, „unten“ 0 %, Schutzposition 100 % (Validierung oben > unten), Nachlauf 5 min, Cooldown, Positions-Toleranz, Settling/Recovery-Zeit, Bewegungs-Timeout, Hitzeschwellen und Mindesthaltedauer (ohne Standardwert, Option aus). Eine Änderung der Nachlaufdauer wirkt auf eine laufende Frist ab Änderungszeitpunkt (neue Frist = belegtes Ende + neue Dauer).
+
+## 3. Sichtbare Begründung und Diagnose
+Getrennt angezeigt: fachlicher Gewinner, Sicherheitsfreigabe/-sperre, gewünschtes Ziel, gesendete Aktion, Ist-Position, deutscher Satz (z. B. „Runter: Fernseher an seit 20:14“). Je verwendeter Wahrheit: Wert, Status, Qualität, Seit-Zeit. Dazu: Override aktiv/seit/Endgrund, Restnachlauf, Restcooldown, Blockierungsgrund, Bewegungs-/Recovery-Status, letzte Rückmeldung des Sendewegs, Fehlerkennung (Kaleido G4).
 
 ## 4. Quellen
 - [blind_engine#1](https://github.com/levtos/blind_engine/issues/1) Policy v1 (02.11.2026), [blind_engine#2](https://github.com/levtos/blind_engine/issues/2) Arbeitsbasis Blinzel, [control#31](https://github.com/levtos/control/issues/31)
-- Kaleido: [`docs/lastenheft.md`](https://github.com/levtos/kaleido/blob/main/docs/lastenheft.md), [`docs/entscheidungsakte.md`](https://github.com/levtos/kaleido/blob/main/docs/entscheidungsakte.md)
+- Kaleido: [`docs/lastenheft.md`](https://github.com/levtos/kaleido/blob/main/docs/lastenheft.md), [`docs/entscheidungsakte.md`](https://github.com/levtos/kaleido/blob/main/docs/entscheidungsakte.md), [`docs/plugin-sdk.md`](https://github.com/levtos/kaleido/blob/main/docs/plugin-sdk.md)
 - Somnus: [`docs/lastenheft-somnus.md`](https://github.com/levtos/somnus/blob/main/docs/lastenheft-somnus.md), Luma: [`docs/lastenheft-luma.md`](https://github.com/levtos/luma/blob/main/docs/lastenheft-luma.md)
 
-## 5. Entscheidungen
+## 5. Entscheidungen Bennis
 | Datum | Entscheidung |
 |---|---|
 | 16.12.2026 | Umbra wird Kaleido-Plugin, eigenes Repo `levtos/umbra`. |
-| 16.12.2026 | Rollo runter erst bei echtem `sleep`, nicht bei `pre_sleep`. Grund: Fährt das Rollo runter, kommt Benni nicht mehr an die Fenster. Bleibt `pre_sleep` 45 min ohne Lebenszeichen, wird daraus `sleep`, dann fährt es runter. Klärt den Widerspruch P4-60 (30.09.) vs. blind_engine#1 Regel 4 (02.11.) zugunsten von P4-60. Fensterzugang: Wandschalter (Override, Regel 1); ein offenes Fenster verhindert das Runterfahren (Regel 2). |
-| 16.12.2026 | Nach dem Aufwachen (`sleep` → `awake`) gilt keine Sleep-Position mehr; es greifen wieder die normalen Regeln (P4-64 R-5). |
-| 17.12.2026 | Review Runde 1: Fenstersicherheit steht über dem manuellen Eingriff (bestehende Beschlüsse P4-64 R-6b, P4-65); Wecken nur zuhause; Hitze-Auslöser „Temperatur oder Strahlung“. |
-| 16.12.2026 | **Vereinfachung:** Umbra reagiert nur auf Medien, Anwesenheit und (optional) extreme Hitze/Sonne. „Abends dunkel → runter“ entfällt, kein Kälteschutz. Hitzeschutz entscheidet Umbra selbst (nicht Calora), als abschaltbare Option. |
+| 16.12.2026 | Schlaf-Runterfahren (Regel 1) erst bei echtem `sleep`, nicht bei `pre_sleep`. Grund: Fensterzugang. Klärt P4-60 vs. blind_engine#1 Regel 4 zugunsten von P4-60. |
+| 16.12.2026 | Nach `awake` gilt keine Schlaf-/Weckposition mehr; normale Regeln (P4-64 R-5). |
+| 16.12.2026 | Vereinfachung: Umbra reagiert nur auf Medien, Anwesenheit und (optional) extreme Hitze/Sonne. „Abends dunkel“ entfällt, kein Kälteschutz. Hitzeschutz entscheidet Umbra selbst (nicht Calora). |
+| 16.12.2026 | Fenster gekippt: Rollo darf runterfahren; ganz offen: nicht. |
+| 01.10.2026 | Fenstersicherheit steht über dem manuellen Eingriff (P4-64 R-6b); manuelle Ausnahme endet durch Safety, echten Ortswechsel, Schlaf (P4-64 R-6). |
+| 02.11.2026 | `parents` wie `away`; Nachlauf Standard 5 min (blind_engine#1). |
 
 ## 6. Zusammenspiel mit anderen Plugins
-- **Luma:** Ein heruntergefahrenes Rollo macht den Raum etwas dunkler. Das ist ein gewollter, echter Raumzustand. Lumas Lux-Gate misst die tatsächliche Raumhelligkeit (Wohnzimmer-Sensor, eigener Lampenanteil eingemessen) und reagiert darauf; einen Sonderfall braucht es nicht. Während Medien gilt Lumas Einstellung je Quelle/Titel (z. B. Theater-Mode). Umbra liest keine Lichtzustände und Luma keine Rollozustände.
-- **Somnus:** siehe Abschnitt 1 und Regel 3.
-- **Calora:** kein Bezug. Hitzeschutz entscheidet Umbra selbst (Regel 5).
+- **Luma:** Ein heruntergefahrenes Rollo macht den Raum dunkler; das ist ein gewollter, echter Zustand. Die Helligkeitsbewertung liegt in Prisma (Tageslichtanteil = Messwert minus Lampenbeitrag, mit Rückfallkette gemäß Luma §5.2/E2). Keine Rollostellung in dieser Rechnung, keine Kopplungsregel; ein Rollostand dient Luma höchstens als Erklärung und nur als Prisma-Istwert. Umbra liest keine Lichtzustände.
+- **Somnus:** Regel 1.
+- **Calora:** kein Bezug.
 
-## 7. Präzisierungen aus Review #1
-Verbindlich; Begründungen in [umbra#1](https://github.com/levtos/umbra/issues/1#issuecomment-7789278722).
-- **Qualität (U12, U13):** verwertbar nur `valid` (`held` nie für Fenster). Unbekannt wird nie still zu „aus“. Ein sicher belegter höherer Gewinner reicht; ist ein höherer Eingang unentscheidbar, gibt es keine neue Fahrt. Abgeschaltete Hitzeoption blockiert nichts. Fällt eine Wahrheit weg, wird ein noch nicht gesendeter Wunsch widerrufen. Fenster-Freigabe: `any_open=false`, `unclear=false`, `any_held=false`.
-- **Override (U8, U9, U18):** Kontext = gewinnende Regel + Zielposition. Gespeichert mit Kontext, übersteht Neustart/Pause, solange der Kontext nachweislich gleich ist. Qualitätsverlust ist kein Kontextwechsel. Herkunft nur aus Prisma; doppelte Beobachtung startet keinen neuen Override.
-- **Ausführung (U17, U19–U21):** Sollzustand an den Kaleido-Sendeweg. Äquivalent zu Lease/Generation: nichts Veraltetes senden. Ruhende Ist-Baseline vor der ersten Fahrt; Cooldown ab akzeptiertem Senden; nur das neueste Ziel; `rejected` ≠ `unknown_outcome`; Toleranz, Timeout, Recovery und Fehler-Latch bleiben. Ohne angeschlossenen Motor nie „Ziel erreicht“ annehmen.
-- **Begründung (U25):** fachlicher Gewinner, Sicherheitsfreigabe, gewünschtes Ziel, gesendete Aktion und Ist-Position getrennt anzeigen.
-- **Somnus (U6, U7, U23):** M1′ ist Voraussetzung für den integrierten Betrieb. Ein blockierter Schritt gilt nie als ausgeführt.
-- **Luma (U24):** kein Rollostand in Lumas Helligkeitsrechnung, keine Kopplungsregel.
+## 7. Technische Festlegungen
+Verbindlich; Begründungen in [umbra#1](https://github.com/levtos/umbra/issues/1).
+
+### 7.0 Qualität je Eingang
+| Eingang | verwertbar | held | stale / unknown / unresolved / fehlt | Wirkung bei ODER |
+|---|---|---|---|---|
+| Fensterzone | `valid` | nie | keine neue automatische Bewegung (Schritt A) | – |
+| Schlafzustand | `valid` | nur wo Prisma es für Schlaf ausdrücklich erlaubt | Regel 1 unentscheidbar → keine neue Fahrt | – |
+| Somnus-Status/-Anforderung | `valid` | nein | kein Wunsch, kein Ausfallbeleg | – |
+| Ort | `valid` | nein | Regel 2 unentscheidbar → keine neue Fahrt | – |
+| TV an, PC aktiv | `valid` | nein | unbekannt | **aktiv**, wenn eines belegt aktiv; **Ende** nur, wenn beide belegt inaktiv |
+| Außentemperatur, Strahlung | `valid` | nein | Auslöser unbekannt (bei Option aus: ignoriert) | aktiv, wenn ein zugeschalteter Auslöser belegt aktiv |
+
+Grundsätze: Unbekannt wird nie still zu „aus“. Ein sicher belegter höherer Gewinner reicht, auch wenn tiefere Regeln unbrauchbar sind; ist eine höhere Regel unentscheidbar, gibt es keine neue Fahrt. Unentscheidbarer Kontext löst keinen Override auf. Ausfall und Recovery erzeugen keine Medienende-Flanke. Die Nachlauffrist wird aus dem letzten **belegten** gemeinsamen Ende rekonstruiert und gespeichert; ein beim Wiederanlauf neu erscheinender Seit-Zeitpunkt ersetzt sie nicht. Ohne Beleg bleibt Regel 4 aktiv (runter), bis ein belegtes Ende vorliegt. Fällt eine Wahrheit weg, wird ein noch nicht gesendeter Wunsch widerrufen.
+
+### 7.0.1 Override, Herkunft, Ausführung
+- Herkunft nur aus Prisma (`origin`, `producer_id`). Herkunft `unknown` sperrt neue automatische Fahrten; Ausnahme: die Sicherheitsfahrt nach oben (Schritt A). „Fremd“ ist jede nicht von Umbra stammende Änderung, auch fremde Automatik. Ein belegter manueller Eingriff während der eigenen Fahrt erzeugt einen Override. Doppelte Beobachtung startet keinen neuen Override. Eine nachträgliche Herkunftskorrektur darf einen fälschlich erzeugten Override aufheben, nie einen neueren echten.
+- Sollzustand an den Kaleido-Sendeweg; kein alter HA-Ausführer. Äquivalent zu Lease/Generation: Was nach der Berechnung, aber vor dem Senden blockiert wird, geht nicht raus; ein blockiertes Ergebnis widerruft eine ausstehende ältere Bewegung.
+- Vor der ersten normalen Fahrt nach Start/Reconnect/Neuzuordnung eine ruhende Ist-Baseline. Cooldown ab akzeptiertem Senden, nur das neueste Ziel, `rejected` ≠ `unknown_outcome` (letzteres erst nach aktueller Ist-/Bewegungsevidenz neu entscheiden). Toleranz, Timeout, Recovery mit frischer Ruhe und Fehler-Latch bleiben; Fristen als UTC-Zeitpunkte gespeichert; keine Wiederholung alter Ziele nach Neustart. Ohne angeschlossenen Motor nie „Ziel erreicht“.
+- **Sicherheitsfahrt** darf umgehen: Ruhe-Baseline, Cooldown, Override, Herkunftssperre. Sie darf **nicht** umgehen: fehlende Hoheit, fehlende Verbindung zu HA, Aktor nicht verfügbar.
+- Übernommene Alt-Tests: `blind-control@52842db` `tests/test_ap3_invariants.py`, `tests/test_apply.py`, `tests/test_ap3_hardening.py` sowie die Override- und Cooldown-Tests, angepasst an Kaleido; entfallene Fachregeln als superseded gekennzeichnet.
 
 ### 7.1 Bedarfsliste Prisma (G2)
 | Wahrheit | Prisma | Status |
 |---|---|---|
 | Schlafzustand | `sleep.state_view` | vorhanden |
 | Ort | `presence.location` | vorhanden |
-| Fensterzone Wohnzimmer | `opening_zone.facts` | vorhanden (Instanz prüfen) |
-| TV an | `device.power`/`device.active` | Vorlage vorhanden, Instanz prüfen |
-| PC aktiv (20/6 W) | `device.pc_state` | Vorlage vorhanden, Instanz prüfen |
+| Fensterzone Wohnzimmer | `opening_zone.facts` (`any_open`, `any_tilted`, `unclear`, `any_held`, Vollständigkeit) | vorhanden (Instanz prüfen) |
+| **frische** OPEN-Evidenz je Zone (für die Sicherheitsfahrt; heute zählt `any_open` auch gehaltene Werte) | neu in `opening_zone` | fehlt |
+| TV an | `device.power.value` (Boolean), mit `since_at` | Vorlage vorhanden, Instanz prüfen |
+| PC aktiv | `device.pc_state.value` (kanonisch: Hostzustand + Grace + 20/6-W-Hysterese; **nicht** `device.pc_power`), mit `since_at` | Vorlage vorhanden, Instanz prüfen |
 | Außentemperatur, Strahlung (nur Hitzeoption) | `climate.outdoor_temperature`, `climate.expected_radiation` | Vorlage vorhanden, Instanz prüfen |
 | Rollo-Ressource (Steuerziel, Ist, Bewegung, Herkunft) | K8 / prisma#277-Muster | fehlt |
 | Tasterereignis Wandschalter | wie prisma#281 | fehlt |
-| Somnus-Anforderung | M1′ | fehlt |
+| Somnus-Status (`nicht_installiert`, `deaktiviert`, `gestört`, `gesund`, unbekannt) | M1′ | fehlt |
+| Somnus-Anforderung (Produzent, Ressource, Episode, Schritt/ID, Aktion, Gültigkeit von/bis, Rücknahme, Abbruch/Ablauf, Restore) | M1′ | fehlt |
+| Aktor-Verfügbarkeit/Bereitschaft, Ist-Position, Bewegungszustand | Teil der Rollo-Ressource (K8) | fehlt |
 
 ### 7.2 Umstieg und Rückkehr (U26)
 Inventar aller tatsächlich aktiven Alt-Schreiber (blind-control, alte Policy, HA-Automationen, Schalter-Kopplung) → deaktivieren → Hoheit auf Umbra → erst nach bestätigter Gerätebereitschaft aktivieren. Bei Fehlschlag in umgekehrter Reihenfolge zurück, dann aus dem aktuellen Ist neu bewerten. Kein paralleler Schreiber, kein Schattenbetrieb. Live/Live Verified gibt Benni frei.
+**Live-Gates (Abnahmebedingungen):** Kann der Motor stoppen und die Richtung wechseln? Ist der Wandschalter direkt an den Motor gekoppelt oder läuft er über HA? Kann die Sicherheitsfahrt technisch nicht gewährleistet werden, bleibt das als offene Abnahmebedingung sichtbar.
 
 ### 7.3 Abnahme (U27)
-Pflicht-Replays mit synthetischen Eingängen und fester Uhrzeit: jede Regel und ihre Vorrangkonflikte; Sleep/Pre-Sleep/Waking/Awake und Abwesenheit; Somnus-Wunsch fällig/nicht fällig/widerrufen; Fenster offen/gekippt/unklar/held, auch während einer Fahrt; Override, Kontextwechsel, Herkunftskorrektur; kombinierte Medien und exakte Nachlaufgrenze; Hitze aus/an; Cooldown, nur neuestes Ziel; Neustart, Resync, HA-Ausfall, fehlende Quittung, Aktorfehler, Neuzuordnung, Hoheitsverlust. Live-Nachweis erst mit angeschlossenem Motor.
+Pflicht-Replays mit synthetischen Eingängen und fester Uhrzeit: jede Regel und ihre Vorrangkonflikte; Sleep/Pre-Sleep/Waking/Awake und Abwesenheit; Somnus-Wunsch fällig/nicht fällig/widerrufen; Fenster offen/gekippt/unklar/held, auch während einer Fahrt; Override, Kontextwechsel, Herkunftskorrektur; kombinierte Medien und exakte Nachlaufgrenze; Hitze aus/an; Cooldown, nur neuestes Ziel; Neustart, Resync, HA-Ausfall, fehlende Quittung, Aktorfehler, Neuzuordnung, Hoheitsverlust. Jede Replay-Ausgabe prüft: Sollposition, Regel-ID, gesendete bzw. unterdrückte Aktion mit Grund, Zustand (Override, Nachlauf, Cooldown) und nächste Frist. Zusätzlich: gemischte Fensterzustände (frisch offen + held/unklar), Sicherheitsfahrt über der Schutzposition, Override-Ende durch Safety/Ortswechsel, Somnus-Ablauf mit noch nicht fälligem Rollo-Schritt, gemeinsames Szenario mit Luma (Medien schließen Rollo → echter Lichtabfall → Prisma/Luma reagieren; im Waking ignoriert Luma das Lux-Gate). Live-Nachweis erst mit angeschlossenem Motor.
 
 ## 8. Offen (organisatorisch)
 - Live-Test erst mit wieder angeschlossenem Rollomotor.
