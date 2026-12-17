@@ -97,13 +97,13 @@ Grundsätze: Unbekannt wird nie still zu „aus“. Ein sicher belegter höherer
 ### 7.1 Bedarfsliste Prisma (G2)
 | Wahrheit | Prisma | Status |
 |---|---|---|
-| Schlafzustand | `sleep.state_view` | vorhanden |
-| Ort | `presence.location` | vorhanden |
-| Fensterzone Wohnzimmer | `opening_zone.facts` (`any_open`, `any_tilted`, `unclear`, `any_held`, Vollständigkeit) | vorhanden (Instanz prüfen) |
+| Schlafzustand | `sleep.state_view` (Instanz: `sleep.state`) | vorhanden; seit 14.12. eingefroren → [prisma#290](https://github.com/levtos/prisma/issues/290) |
+| Ort | `presence.location` (Instanz: `presence.benni.location`, Werte `home`/`parents`/`away`) | vorhanden, geprüft 17.12. |
+| Fensterzone Wohnzimmer | `opening_zone.facts` (`any_open`, `any_tilted`, `unclear`, `any_held`, Vollständigkeit) (Instanz: `opening_zone.living_windows`) | vorhanden, geprüft 17.12. |
 | **frische** OPEN-Evidenz je Zone (für die Sicherheitsfahrt; heute zählt `any_open` auch gehaltene Werte) | neu in `opening_zone` | fehlt |
-| TV an | `device.power.value` (Boolean), mit `since_at` | Vorlage vorhanden, Instanz prüfen |
-| PC aktiv | `device.pc_state.value` (kanonisch: Hostzustand + Grace + 20/6-W-Hysterese; **nicht** `device.pc_power`), mit `since_at` | Vorlage vorhanden, Instanz prüfen |
-| Außentemperatur (nur Hitzeoption) | `climate.outdoor_temperature` | Vorlage vorhanden, Instanz prüfen |
+| TV an | `device.power.value` (Boolean), mit `since_at` (Instanz: `device.tv.power`) | vorhanden, geprüft 17.12. |
+| PC aktiv | `device.pc_state.value` (kanonisch: Hostzustand + Grace + 20/6-W-Hysterese; **nicht** `device.pc_power`), mit `since_at` (Instanz: `device.pc.power`) | vorhanden; seit 14.12. eingefroren → [prisma#290](https://github.com/levtos/prisma/issues/290) |
+| Außentemperatur (nur Hitzeoption) | `climate.outdoor_temperature` (Instanz: `climate.outdoor.temperature`) | vorhanden, geprüft 17.12. |
 | Rollo-Ressource (Steuerziel, Ist, Bewegung, Herkunft) | K8 / prisma#277-Muster | fehlt |
 | Tasterereignis Wandschalter | wie prisma#281 | fehlt |
 | Somnus-Status (`nicht_installiert`, `deaktiviert`, `gestört`, `gesund`, unbekannt) | M1′ | fehlt |
